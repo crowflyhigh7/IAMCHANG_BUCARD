@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { 
   Plus, 
   Star, 
@@ -47,6 +47,7 @@ export function App() {
 
   // Mobile navigation state
   const [mobileTab, setMobileTab] = useState<'cards' | 'favorites' | 'search'>('cards');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Modals state
   const [selectedCard, setSelectedCard] = useState<BusinessCardData | null>(null);
@@ -201,29 +202,52 @@ export function App() {
       setOnlyFavorites(true);
       setSelectedTag(null);
     } else if (tab === 'search') {
+      setOnlyFavorites(false);
+      setSelectedTag(null);
+      searchInputRef.current?.focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => {
-        const input = document.querySelector('input[type="text"]') as HTMLInputElement;
-        input?.focus();
-      }, 100);
     }
   };
 
   // Filtered & Sorted cards
   const filteredCards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
+
     return cards
       .filter((card) => {
-        if (searchQuery.trim()) {
-          const q = searchQuery.toLowerCase();
-          const matchName = card.name.toLowerCase().includes(q);
+        if (q) {
+          const matchName = card.name?.toLowerCase().includes(q);
           const matchCompany = card.company?.toLowerCase().includes(q);
           const matchPosition = card.position?.toLowerCase().includes(q);
           const matchDept = card.department?.toLowerCase().includes(q);
-          const matchPhone = card.phone?.includes(q);
           const matchEmail = card.email?.toLowerCase().includes(q);
+          const matchWebsite = card.website?.toLowerCase().includes(q);
+          const matchAddress = card.address?.toLowerCase().includes(q);
           const matchMemo = card.memo?.toLowerCase().includes(q);
           const matchTag = card.tags?.some((t) => t.toLowerCase().includes(q));
-          if (!(matchName || matchCompany || matchPosition || matchDept || matchPhone || matchEmail || matchMemo || matchTag)) {
+          const matchPhone =
+            card.phone?.toLowerCase().includes(q) ||
+            (qDigits.length > 0 && Boolean(card.phone?.replace(/\D/g, '').includes(qDigits)));
+          const matchTel =
+            card.tel?.toLowerCase().includes(q) ||
+            (qDigits.length > 0 && Boolean(card.tel?.replace(/\D/g, '').includes(qDigits)));
+
+          if (
+            !(
+              matchName ||
+              matchCompany ||
+              matchPosition ||
+              matchDept ||
+              matchPhone ||
+              matchTel ||
+              matchEmail ||
+              matchWebsite ||
+              matchAddress ||
+              matchMemo ||
+              matchTag
+            )
+          ) {
             return false;
           }
         }
@@ -240,7 +264,7 @@ export function App() {
       })
       .sort((a, b) => {
         if (sortBy === 'name') {
-          return a.name.localeCompare(b.name, 'ko');
+          return (a.name || '').localeCompare(b.name || '', 'ko');
         }
         if (sortBy === 'company') {
           return (a.company || '').localeCompare(b.company || '', 'ko');
@@ -279,6 +303,7 @@ export function App() {
       <Navbar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchInputRef={searchInputRef}
         totalCards={cards.length}
         cards={cards}
         myCard={myCard}

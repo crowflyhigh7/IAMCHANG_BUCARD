@@ -8,7 +8,8 @@ import {
   Upload, 
   Key,
   Camera,
-  Sparkles
+  Sparkles,
+  X
 } from 'lucide-react';
 import { BusinessCardData } from '../types/card';
 import { exportBackupJSON } from '../utils/storage';
@@ -16,6 +17,7 @@ import { exportBackupJSON } from '../utils/storage';
 interface NavbarProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
   totalCards: number;
   onOpenNewModal: () => void;
   onOpenMyCardModal: () => void;
@@ -28,6 +30,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   searchQuery,
   onSearchChange,
+  searchInputRef,
   totalCards,
   onOpenNewModal,
   onOpenMyCardModal,
@@ -67,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md transition-all shadow-xs pt-safe">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-3 sm:gap-6">
+        <div className="flex items-center justify-between h-16 gap-2 sm:gap-6">
           {/* Logo & Branding */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
@@ -75,7 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-xl tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <span className="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                   BUCARD
                 </span>
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-600 border border-blue-100 hidden sm:inline-block">
@@ -89,22 +92,27 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Search bar */}
-          <div className="flex-1 max-w-md mx-2">
+          <div className="flex-1 min-w-0 max-w-md mx-1 sm:mx-2">
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
+                ref={searchInputRef}
                 type="text"
+                enterKeyHint="search"
+                aria-label="명함 검색"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="이름, 회사, 직책, 태그 검색..."
-                className="w-full pl-10 pr-4 py-2 text-sm bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl outline-none transition-all placeholder:text-slate-400 text-slate-800"
+                className="w-full pl-9 sm:pl-10 pr-9 py-2 text-sm bg-slate-100/80 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl outline-none transition-all placeholder:text-slate-400 text-slate-800"
               />
               {searchQuery && (
                 <button
+                  type="button"
+                  aria-label="검색어 지우기"
                   onClick={() => onSearchChange('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/70 transition"
                 >
-                  지우기
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
